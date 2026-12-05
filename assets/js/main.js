@@ -81,12 +81,17 @@
       const open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open);
     });
-    $$("a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", false); }));
+    const closeNav = () => { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", false); };
+    $$("a", nav).forEach((a) => a.addEventListener("click", closeNav));
+    document.addEventListener("click", (e) => { if (nav.classList.contains("open") && !nav.contains(e.target) && !toggle.contains(e.target)) closeNav(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { closeNav(); toggle.focus(); } });
+    addEventListener("resize", () => { if (innerWidth > 1180) closeNav(); }, { passive: true });
   }
   $$(".order-wrap").forEach((w) => {
     const btn = $("button", w), menu = $(".order-menu", w);
     btn.addEventListener("click", (e) => { e.stopPropagation(); const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
     document.addEventListener("click", (e) => { if (!w.contains(e.target)) { menu.classList.remove("open"); btn.setAttribute("aria-expanded", false); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { menu.classList.remove("open"); btn.setAttribute("aria-expanded", false); btn.focus(); } });
   });
 
   /* fill phone / links everywhere */
@@ -199,7 +204,13 @@
   $$("#heat-scale li").forEach((li, i) => li.style.setProperty("--i", i));
 
   // reveal on scroll
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); countUp(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+  // once an element has finished revealing, drop the .reveal class so its stagger delay
+  // and reveal transition no longer slow down its own hover effects
+  const settle = (el) => {
+    const d = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
+    setTimeout(() => { el.classList.remove("reveal"); el.style.removeProperty("--d"); }, reduce ? 0 : 950 + d * 1000);
+  };
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); countUp(e.target); settle(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
   $$(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
 
   // count-up numbers in stats
@@ -217,23 +228,25 @@
   }
 
   // header shrink + reading progress + gentle hero parallax
-  const header = $(".site-header"), bar = $(".progress"), heroImg = $(".hero-media img");
+  const header = $(".site-header"), bar = $(".progress"), heroImg = $(".hero-media img"), hero = $(".hero");
   let ticking = false;
   function onScroll() {
     const y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    header && header.classList.toggle("scrolled", y > 30);
-    if (bar) bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
-    if (heroImg && !reduce && y < innerHeight) heroImg.style.translate = `0 ${y * 0.18}px`;
+    const small = y > 30;
+    header && header.classList.toggle("scrolled", small);
+    document.documentElement.classList.toggle("hdr-small", small);
+    if (bar) bar.style.transform = `scaleX(${h > 0 ? Math.min(1, y / h) : 0})`;
+    if (heroImg && !reduce && hero) { const hh = hero.offsetHeight; if (y < hh + 50) heroImg.style.translate = `0 ${Math.min(y, hh) * 0.1}px`; }
     ticking = false;
   }
   addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
   onScroll();
 
   // drifting embers in the hero
-  const hero = $(".hero");
   if (hero && !reduce) {
     const wrap = document.createElement("div"); wrap.className = "embers"; wrap.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 18; i++) {
+    const count = innerWidth < 640 ? 9 : 16;
+    for (let i = 0; i < count; i++) {
       const e = document.createElement("i");
       e.style.left = `${45 + Math.random() * 55}%`;
       e.style.setProperty("--dx", `${-60 + Math.random() * 120}px`);

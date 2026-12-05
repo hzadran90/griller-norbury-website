@@ -13,9 +13,13 @@ Static website for Griller, 1420 London Road, Norbury SW16 4BZ. No framework, no
 ## Editing content
 Almost everything lives in **`assets/js/data.js`**: phone number, opening hours, menu items and prices, allergens, reviews and image links.
 
-Logo: `assets/img/griller-logo.png` (taken from their 100px Just Eat logo; swap in a high-res file when the client sends one).
+Logo: the Griller rooster mascot. Files in `assets/img/`:
+- `griller-lockup.webp`: rooster + wordmark side by side, used in the header
+- `griller-logo-dark.webp`: full logo recoloured for dark backgrounds (hero, footer, 404)
+- `griller-logo.webp`: full logo in its original colours, for light backgrounds
+- `og-griller.jpg`: 1200x630 share image; `favicon.png` and `apple-touch-icon.png` are made from the mascot
 
-Header and footer are shared. Edit `src/*.src.html` or `partials.py`, then run `python3 partials.py` to rebuild `index.html` and `menu.html` and commit the result.
+Header and footer are shared. Edit `src/*.src.html` or `partials.py`, then run `python3 partials.py` to rebuild all the public pages and commit the result.
 
 ## Deploy
 Netlify: "Add new site → Import from GitHub", pick this repo. `netlify.toml` already sets everything up.

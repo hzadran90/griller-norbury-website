@@ -24,7 +24,9 @@ HEAD = """<meta charset="utf-8">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
-<meta name="view-transition" content="same-origin">"""
+<meta name="view-transition" content="same-origin">
+<meta property="og:site_name" content="Griller Norbury">
+<meta name="twitter:card" content="summary_large_image">"""
 
 
 def header(active):
@@ -43,7 +45,7 @@ def header(active):
 <header class="site-header">
   <div class="container">
     <a class="brand brand-logo" href="index.html" aria-label="Griller Norbury London, home">
-      <img src="assets/img/griller-logo.png" alt="Griller" width="132" height="49">
+      <img src="assets/img/griller-lockup.webp" alt="Griller" width="183" height="54">
       <span class="brand-meta"><span class="brand-sub">Norbury London</span><span class="brand-est">EST. 2003</span></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main">
@@ -78,7 +80,7 @@ def footer(home):
     <div class="footer-grid">
       <div>
         <a class="brand brand-logo" href="index.html" style="align-items:flex-start">
-          <img src="assets/img/griller-logo.png" alt="Griller" width="150" height="56">
+          <img src="assets/img/griller-logo-dark.webp" alt="Griller, the healthier option" width="170" height="157" loading="lazy">
           <span class="brand-meta"><span class="brand-sub">Norbury London</span><span class="brand-est">EST. 2003</span></span>
         </a>
         <p style="margin-top:18px;max-width:320px">Charcoal-grilled peri peri chicken, gourmet burgers and Grillo® stone-baked pizza. Family run on London Road since 2003. 100% HMC halal.</p>
@@ -142,14 +144,14 @@ def footer(home):
 
 
 def build(src, out, active):
-    html = (ROOT / src).read_text()
+    html = (ROOT / src).read_text(encoding="utf-8")
     home = "" if active == "home" else "index.html"
     html = (html.replace("<!--HEAD-->", HEAD)
                 .replace("<!--HEADER-->", header(active))
                 .replace("<!--FOOTER-->", footer(home)))
     for k, v in ICON.items():
         html = html.replace(f"<!--ICON:{k}-->", v)
-    (ROOT / out).write_text(html)
+    (ROOT / out).write_text(html, encoding="utf-8", newline=chr(10))
     print("built", out)
 
 
