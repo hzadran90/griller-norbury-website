@@ -68,15 +68,15 @@
   /* ---------- Flow ---------- */
   let A = {};
   const mainOptions = () => [
-    { label: "🔥 Help me choose", run: startQuiz, go: true },
+    { label: "Help me choose", run: startQuiz, go: true },
     { label: "Are you open?", run: answerHours },
     { label: "Where are you?", run: answerLocation },
     { label: "Allergens", run: answerAllergens },
     { label: "Is it halal?", run: answerHalal },
-    { label: "📞 Call to order", href: B.phoneHref },
+    { label: "Call to order", href: B.phoneHref },
   ];
   async function greet() {
-    await bot(`Hey 👋 Welcome to <strong>Griller</strong>, charcoal grilling in Norbury since ${B.established}.`, 300);
+    await bot(`Hi, welcome to <strong>Griller</strong>, charcoal grilling in Norbury since ${B.established}.`, 300);
     await bot("Not sure what to order? Answer a few quick questions and I'll pick dishes for you from our menu.");
     chips(mainOptions());
   }
@@ -100,7 +100,7 @@
     ], { onDone: (v) => { A.craving = v; v === "veg" ? qHunger() : qHeat(); } });
   }
   async function qHeat() {
-    await bot("How much <strong>heat</strong> can you handle? 🌶️");
+    await bot("How much <strong>heat</strong> can you handle? ");
     chips([
       { label: "None, keep it fresh", value: 0 }, { label: "Mild & fruity", value: 1 },
       { label: "Medium", value: 2 }, { label: "Hot", value: 4 }, { label: "Extra hot, bring it", value: 5 },
@@ -123,7 +123,7 @@
     const keys = ["gluten", "milk", "egg", "sesame", "mustard", "fish", "crustaceans", "nuts", "soya"];
     chips([
       ...keys.map((k) => ({ label: G.allergenNames[k], value: k })),
-      { label: "None / Done ✓", value: "done", final: true, go: true },
+      { label: "None, carry on", value: "done", final: true, go: true },
     ], { multi: true, onDone: (list) => { A.avoid = list; recommend(); } });
   }
 
@@ -171,7 +171,7 @@
     if (A.craving === "veg" || A.craving === "pizza") return "";
     const h = A.heat ?? 2;
     const pick = h === 0 ? "Lemon & Herb" : h === 1 ? "Mango & Lime (or Garlic & Herb)" : h === 2 ? "Medium" : h === 4 ? "Hot, or Roasted Chilli for a smoky kick" : "Extra Hot";
-    return `<br><br>🌶️ Sauce tip: ask for <strong>${pick}</strong>.`;
+    return `<br><br>Sauce tip: ask for <strong>${pick}</strong>.`;
   }
   async function recommend() {
     const scored = [];
@@ -183,7 +183,7 @@
 
     if (!picks.length) {
       await bot("Hmm, nothing on the menu matches all of that. Our team can check ingredients and suggest something safe for you, so give us a quick call.");
-      chips([{ label: `📞 Call ${B.phoneDisplay}`, href: B.phoneHref, go: true }, { label: "Start again", run: startQuiz }, { label: "Something else", run: anythingElse }]);
+      chips([{ label: `Call ${B.phoneDisplay}`, href: B.phoneHref, go: true }, { label: "Start again", run: startQuiz }, { label: "Something else", run: anythingElse }]);
       return;
     }
     await bot(`Here's what I'd go for${A.people > 1 ? ` for ${A.people === 6 ? "your group" : A.people === 4 ? "the family" : "the two of you"}` : ""}:`, 650);
@@ -196,15 +196,15 @@
       if (it.tags.includes("veg")) why.push("vegetarian");
       const card = document.createElement("div");
       card.className = "rec";
-      card.innerHTML = `<img src="${G.images[x.sec.image]}" alt="" loading="lazy"><div class="rec-body"><h4>${i === 0 ? "★ " : ""}${esc(it.n)}<span>${it.from ? "from " : ""}£${it.p.toFixed(2)}</span></h4><p>${esc(it.d)}</p>${why.length ? `<div class="why">Why: ${why.join(" · ")}</div>` : ""}</div>`;
+      card.innerHTML = `<img src="${it.img ? G.photo(it.img) : G.images[x.sec.image]}" alt="" loading="lazy"><div class="rec-body"><h4>${esc(it.n)}<span>${it.from ? "from " : ""}£${it.p.toFixed(2)}</span></h4><p>${esc(it.d)}</p>${why.length ? `<div class="why">Why: ${why.join(" · ")}</div>` : ""}</div>`;
       setTimeout(() => { log.appendChild(card); scroll(); }, 750 + i * 220);
     });
     setTimeout(async () => {
       const side = A.hunger >= 2 && A.craving !== "veg" ? "<br>Add <strong>Peri Peri Fries</strong> or <strong>Corn on the Cob</strong> on the side." : "";
-      const alg = A.avoid.length ? `<br><br><small>⚠️ Allergen info is a guide only. Please tell the team about your allergy when you order so they can check sauces and cross-contact.</small>` : "";
+      const alg = A.avoid.length ? `<br><br><small>Allergen info is a guide only. Please tell the team about your allergy when you order so they can check sauces and cross-contact.</small>` : "";
       await bot(`Good choices all round.${side}${sauceTip()}${alg}`, 500);
       chips([
-        { label: `📞 Call to order`, href: B.phoneHref, go: true },
+        { label: `Call to order`, href: B.phoneHref, go: true },
         { label: "Order on Just Eat", href: B.order.justEat },
         { label: "See full menu", href: menuUrl === "#" ? "#top" : menuUrl },
         { label: "Try again", run: startQuiz },
@@ -216,13 +216,13 @@
   async function answerHours() {
     const st = H.getStatus();
     const today = G.hours[new Date().getDay()];
-    const line = st.open ? `✅ <strong>We're open right now</strong>, until ${H.fmt(st.closesAt)}.` : `🔴 <strong>We're closed right now.</strong> We open ${st.opensLabel} at ${H.fmt(st.opensAt)}.`;
+    const line = st.open ? `<strong>We're open right now</strong>, until ${H.fmt(st.closesAt)}.` : `<strong>We're closed right now.</strong> We open ${st.opensLabel} at ${H.fmt(st.opensAt)}.`;
     const all = [1, 2, 3, 4, 5, 6, 0].map((d) => G.hours[d] ? `${H.DAYS[d].slice(0, 3)} ${H.fmt(G.hours[d].open)}–${H.fmt(G.hours[d].close)}` : `${H.DAYS[d].slice(0, 3)} closed`).join("<br>");
     await bot(`${line}<br><br>${all}`);
     anythingElse();
   }
   async function answerLocation() {
-    await bot(`📍 ${B.address.join(", ")}.<br>On London Road near Norbury station. Dine in, collect or get it delivered.`);
+    await bot(`${B.address.join(", ")}.<br>On London Road near Norbury station. Dine in, collect or get it delivered.`);
     chips([
       { label: "Get directions", href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(B.mapsQuery)}`, go: true },
       { label: "See the map", href: "find-us.html" },
@@ -246,7 +246,7 @@
     chips([
       { label: "Just Eat", href: B.order.justEat, go: true },
       { label: "Deliveroo", href: B.order.deliveroo },
-      { label: "📞 Call to collect", href: B.phoneHref },
+      { label: "Call to collect", href: B.phoneHref },
     ]);
   }
 
@@ -261,7 +261,7 @@
     if (/(halal|hmc|haram|pork)/.test(t)) return answerHalal();
     if (/(deliver|uber|deliveroo|just ?eat|collect)/.test(t)) return answerDelivery();
     if (/(phone|call|number|contact|book|reserv|cater|party)/.test(t)) {
-      await bot(`📞 Call us on <a href="${B.phoneHref}">${B.phoneDisplay}</a>. For catering and big orders, give us a ring and we'll sort it.`);
+      await bot(`Call us on <a href="${B.phoneHref}">${B.phoneDisplay}</a>. For catering and big orders, give us a ring and we'll sort it.`);
       return anythingElse();
     }
     const quick = [["pizza", "pizza"], ["burger", "burger"], ["lamb", "grill"], ["chop", "grill"], ["grill", "grill"], ["wrap", "wrap"], ["rolo", "wrap"], ["veg", "veg"], ["vegan", "veg"], ["chicken", "chicken"], ["wing", "chicken"], ["peri", "chicken"]];

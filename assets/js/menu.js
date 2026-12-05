@@ -17,7 +17,8 @@
       </div>
       <div class="menu-items">
         ${sec.items.map((it) => `
-          <article class="item" data-item data-tags="${it.tags.join(" ")}" data-allergens="${it.a.join(" ")}" data-text="${esc((it.n + " " + it.d + " " + sec.title).toLowerCase())}">
+          <article class="item${it.img ? " has-img" : ""}" data-item data-tags="${it.tags.join(" ")}" data-allergens="${it.a.join(" ")}" data-text="${esc((it.n + " " + it.d + " " + sec.title).toLowerCase())}">
+            ${it.img ? `<img class="item-thumb" src="${G.thumb(it.img)}" alt="${esc(it.n)}" loading="lazy" width="120" height="120">` : ""}
             <h3>${esc(it.n)}</h3>
             <div class="price">${it.from ? "<small>from</small>" : ""}£${it.p.toFixed(2)}</div>
             <p>${esc(it.d)}</p>

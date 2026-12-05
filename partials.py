@@ -21,7 +21,6 @@ HEAD = """<meta charset="utf-8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 <meta name="view-transition" content="same-origin">
@@ -124,7 +123,7 @@ def footer(home):
 <a class="fab-call" href="#" data-phone aria-label="Call Griller">{ICON['phone']} Call now</a>
 
 <div class="cookie" id="cookie" role="dialog" aria-labelledby="ck-title" aria-live="polite">
-  <h3 id="ck-title">We use cookies 🍪</h3>
+  <h3 id="ck-title">We use cookies </h3>
   <p>Essential cookies keep this site working. With your OK we'll also use functional cookies (the Google map) and analytics cookies to see which dishes people look at. You can change this any time from the footer.</p>
   <div class="cookie-prefs">
     <div class="toggle-row"><div>Essential<small>Always on: remembers your cookie choice.</small></div><label class="switch"><input type="checkbox" checked disabled><span></span></label></div>

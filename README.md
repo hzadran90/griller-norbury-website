@@ -25,4 +25,4 @@ Header and footer are shared. Edit `src/*.src.html` or `partials.py`, then run `
 Netlify: "Add new site → Import from GitHub", pick this repo. `netlify.toml` already sets everything up.
 
 ## Sources
-Menu and prices from the restaurant's Just Eat listing (pizzas and loaded fries from Deliveroo), Dec 2026. Photos are from Unsplash (free licence) until the restaurant's own photos are ready.
+Menu and prices from the restaurant's Just Eat listing (pizzas and loaded fries from Deliveroo), Dec 2026. Food photos are the restaurant's own dish photos from its Deliveroo listing, saved in `assets/img/food/` (square thumbnails in `assets/img/food/thumb/`). To swap a photo, replace the file with the same name, or add a new one and point the dish's `img` field in `assets/js/data.js` at it.

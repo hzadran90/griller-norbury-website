@@ -182,9 +182,24 @@
         <strong>${r.score}★</strong><span>${r.source}<br>${r.count}</span>
       </a>`).join("");
   }
-  const heatEl = $("#heat-scale");
-  if (heatEl) {
-    heatEl.innerHTML = G.sauces.map((s) => `<li><span>${s.name}</span><span class="heat-bar"><i style="width:${8 + s.heat * 18.4}%"></i></span></li>`).join("");
+  /* look up a dish (and its menu section) by name, so prices on the home page always match the menu */
+  const findItem = (name) => { for (const sec of G.menu) { const it = sec.items.find((i) => i.n === name); if (it) return { it, sec }; } return null; };
+  const price = (it) => `${it.from ? "from " : ""}£${it.p.toFixed(2)}`;
+  const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  $$("[data-price]").forEach((el) => { const f = findItem(el.dataset.price); if (f) el.textContent = price(f.it); });
+  const popEl = $("#popular");
+  if (popEl) {
+    popEl.innerHTML = popEl.dataset.items.split("|").map(findItem).filter(Boolean).map(({ it, sec }, i) => `
+      <a class="dish reveal" href="menu.html#${sec.id}" style="--d:${i * 0.06}s">
+        <span class="dish-img"><img src="${G.photo(it.img)}" alt="${escH(it.n)}" loading="lazy" width="600" height="450"></span>
+        <span class="dish-body"><span class="dish-name">${escH(it.n)}</span><span class="dish-price">${price(it)}</span></span>
+        <span class="dish-desc">${escH(it.d)}</span>
+      </a>`).join("");
+  }
+  const quoteEl = $("#visit-quote");
+  if (quoteEl && G.reviews.length) {
+    const pool = G.reviews.slice(0, 5); const r = pool[new Date().getDate() % pool.length];
+    quoteEl.innerHTML = `<p>“${escH(r.text)}”</p><cite>${escH(r.name)}</cite>`;
   }
   const algEl = $("#allergen-grid");
   if (algEl) {
@@ -198,10 +213,9 @@
   // direction variants
   $$(".about-media, .find-info").forEach((el) => el.classList.add("from-left"));
   $$(".about-copy").forEach((el) => el.classList.add("from-right"));
-  $$(".phone-stage, .cat").forEach((el) => el.classList.add("zoom"));
+  $$(".phone-stage").forEach((el) => el.classList.add("zoom"));
   // stagger siblings
-  $$(".cats, .reviews, .explore, .hours-grid, .ratings").forEach((g) => $$(".reveal", g).forEach((el, i) => el.style.setProperty("--d", `${i * 0.09}s`)));
-  $$("#heat-scale li").forEach((li, i) => li.style.setProperty("--i", i));
+  $$(".cats, .reviews, .visit-grid, .hours-grid, .ratings").forEach((g) => $$(".reveal", g).forEach((el, i) => el.style.setProperty("--d", `${i * 0.09}s`)));
 
   // reveal on scroll
   // once an element has finished revealing, drop the .reveal class so its stagger delay
@@ -228,7 +242,7 @@
   }
 
   // header shrink + reading progress + gentle hero parallax
-  const header = $(".site-header"), bar = $(".progress"), heroImg = $(".hero-media img"), hero = $(".hero");
+  const header = $(".site-header"), bar = $(".progress");
   let ticking = false;
   function onScroll() {
     const y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
@@ -236,60 +250,10 @@
     header && header.classList.toggle("scrolled", small);
     document.documentElement.classList.toggle("hdr-small", small);
     if (bar) bar.style.transform = `scaleX(${h > 0 ? Math.min(1, y / h) : 0})`;
-    if (heroImg && !reduce && hero) { const hh = hero.offsetHeight; if (y < hh + 50) heroImg.style.translate = `0 ${Math.min(y, hh) * 0.1}px`; }
     ticking = false;
   }
   addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
   onScroll();
-
-  // drifting embers in the hero
-  if (hero && !reduce) {
-    const wrap = document.createElement("div"); wrap.className = "embers"; wrap.setAttribute("aria-hidden", "true");
-    const count = innerWidth < 640 ? 9 : 16;
-    for (let i = 0; i < count; i++) {
-      const e = document.createElement("i");
-      e.style.left = `${45 + Math.random() * 55}%`;
-      e.style.setProperty("--dx", `${-60 + Math.random() * 120}px`);
-      e.style.animationDuration = `${6 + Math.random() * 7}s`;
-      e.style.animationDelay = `${Math.random() * 8}s`;
-      const s = 2 + Math.random() * 3; e.style.width = e.style.height = `${s}px`;
-      wrap.appendChild(e);
-    }
-    hero.appendChild(wrap);
-  }
-
-  // 3D tilt on food cards, spotlight on explore cards
-  if (fine && !reduce) {
-    $$(".cat").forEach((c) => {
-      c.addEventListener("pointermove", (e) => {
-        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
-      });
-      c.addEventListener("pointerleave", () => (c.style.transform = ""));
-    });
-    $$(".explore-card").forEach((c) => c.addEventListener("pointermove", (e) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", `${e.clientX - r.left}px`); c.style.setProperty("--my", `${e.clientY - r.top}px`);
-    }));
-    // phone follows the pointer a little
-    const stage = $(".phone-stage"), phone = $(".iphone");
-    if (stage && phone) {
-      stage.addEventListener("pointermove", (e) => {
-        const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        phone.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
-      });
-      stage.addEventListener("pointerleave", () => (phone.style.transform = ""));
-    }
-  }
-
-  // ripple on buttons
-  document.addEventListener("pointerdown", (e) => {
-    const b = e.target.closest(".btn"); if (!b || reduce) return;
-    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
-    const rip = document.createElement("span"); rip.className = "ripple";
-    rip.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
-    b.appendChild(rip); setTimeout(() => rip.remove(), 650);
-  });
 
   // live London clock on the phone mock-up
   const clock = $("[data-clock]");
