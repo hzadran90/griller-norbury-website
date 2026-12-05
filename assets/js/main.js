@@ -186,9 +186,119 @@
     algEl.innerHTML = Object.values(G.allergenNames).map((n) => `<div class="allergen"><b>${n.slice(0, 2)}</b>${n}</div>`).join("");
   }
 
-  /* ---------------- Reveal on scroll ---------------- */
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+  /* ---------------- Motion ---------------- */
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(pointer: fine)").matches;
+
+  // direction variants
+  $$(".about-media, .find-info").forEach((el) => el.classList.add("from-left"));
+  $$(".about-copy").forEach((el) => el.classList.add("from-right"));
+  $$(".phone-stage, .cat").forEach((el) => el.classList.add("zoom"));
+  // stagger siblings
+  $$(".cats, .reviews, .explore, .hours-grid, .ratings").forEach((g) => $$(".reveal", g).forEach((el, i) => el.style.setProperty("--d", `${i * 0.09}s`)));
+  $$("#heat-scale li").forEach((li, i) => li.style.setProperty("--i", i));
+
+  // reveal on scroll
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); countUp(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
   $$(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
+
+  // count-up numbers in stats
+  function countUp(root) {
+    if (reduce) return;
+    $$(".stat strong", root).forEach((el) => {
+      const m = el.textContent.match(/^([\d.]+)(.*)$/); if (!m || el.dataset.done) return;
+      el.dataset.done = 1;
+      const end = parseFloat(m[1]), dec = (m[1].split(".")[1] || "").length, suffix = m[2];
+      if (end > 1000) return; // years stay as-is
+      const t0 = performance.now(), dur = 1400;
+      const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = (end * e).toFixed(dec) + suffix; if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // header shrink + reading progress + gentle hero parallax
+  const header = $(".site-header"), bar = $(".progress"), heroImg = $(".hero-media img");
+  let ticking = false;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    header && header.classList.toggle("scrolled", y > 30);
+    if (bar) bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+    if (heroImg && !reduce && y < innerHeight) heroImg.style.translate = `0 ${y * 0.18}px`;
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+  onScroll();
+
+  // drifting embers in the hero
+  const hero = $(".hero");
+  if (hero && !reduce) {
+    const wrap = document.createElement("div"); wrap.className = "embers"; wrap.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement("i");
+      e.style.left = `${45 + Math.random() * 55}%`;
+      e.style.setProperty("--dx", `${-60 + Math.random() * 120}px`);
+      e.style.animationDuration = `${6 + Math.random() * 7}s`;
+      e.style.animationDelay = `${Math.random() * 8}s`;
+      const s = 2 + Math.random() * 3; e.style.width = e.style.height = `${s}px`;
+      wrap.appendChild(e);
+    }
+    hero.appendChild(wrap);
+  }
+
+  // 3D tilt on food cards, spotlight on explore cards
+  if (fine && !reduce) {
+    $$(".cat").forEach((c) => {
+      c.addEventListener("pointermove", (e) => {
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
+      });
+      c.addEventListener("pointerleave", () => (c.style.transform = ""));
+    });
+    $$(".explore-card").forEach((c) => c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", `${e.clientX - r.left}px`); c.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }));
+    // phone follows the pointer a little
+    const stage = $(".phone-stage"), phone = $(".iphone");
+    if (stage && phone) {
+      stage.addEventListener("pointermove", (e) => {
+        const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        phone.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
+      });
+      stage.addEventListener("pointerleave", () => (phone.style.transform = ""));
+    }
+  }
+
+  // ripple on buttons
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".btn"); if (!b || reduce) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
+    const rip = document.createElement("span"); rip.className = "ripple";
+    rip.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    b.appendChild(rip); setTimeout(() => rip.remove(), 650);
+  });
+
+  // live London clock on the phone mock-up
+  const clock = $("[data-clock]");
+  if (clock) {
+    const setClock = () => (clock.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", minute: "2-digit", hour12: false }).format(new Date()));
+    setClock(); setInterval(setClock, 15000);
+  }
+
+  // page transitions: native cross-document View Transitions where supported, fade fallback elsewhere
+  const nativeVT = "onpagereveal" in window && CSS.supports && CSS.supports("view-transition-name: a");
+  if (!nativeVT && !reduce) {
+    document.documentElement.classList.add("no-vt");
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]"); if (!a) return;
+      const url = new URL(a.href, location.href);
+      if (a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey || url.origin !== location.origin || url.pathname === location.pathname || !/\.html$|\/$/.test(url.pathname)) return;
+      e.preventDefault();
+      document.documentElement.classList.add("leaving");
+      setTimeout(() => (location.href = a.href), 260);
+    });
+    addEventListener("pageshow", (e) => { if (e.persisted) document.documentElement.classList.remove("leaving"); });
+  }
 
   renderStatus();
   setInterval(renderStatus, 30000);

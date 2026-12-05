@@ -17,41 +17,43 @@ ICON = {
 HEAD = """<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#161310">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css">"""
+<link rel="stylesheet" href="assets/css/styles.css">
+<meta name="view-transition" content="same-origin">"""
 
 
 def header(active):
     def link(href, label, key):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{href}"{cur}>{label}</a>'
-    home = "" if active == "home" else "index.html"
-    return f"""<a class="skip" href="#main">Skip to content</a>
+    return f"""<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
 <div class="statusbar">
   <div class="container">
-    <a href="{home}#hours" class="status-pill" data-status><span class="status-dot"></span><span class="status-label">Checking…</span><span class="status-detail hide-sm"></span></a>
+    <a href="hours.html" class="status-pill" data-status><span class="status-dot"></span><span class="status-label">Checking…</span><span class="status-detail hide-sm"></span></a>
     <span class="halal hide-sm">100% HMC Halal</span>
     <a href="#" data-phone class="status-pill">{ICON['phone'].replace('<svg', '<svg width="14" height="14"')}<span data-phone-text></span></a>
   </div>
 </div>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="index.html" aria-label="Griller Norbury London, home">
-      <span class="brand-word">GRILLER<sup>®</sup></span>
-      <span class="brand-sub">Norbury London</span>
-      <span class="brand-est">EST. 2003</span>
+    <a class="brand brand-logo" href="index.html" aria-label="Griller Norbury London, home">
+      <img src="assets/img/griller-logo.png" alt="Griller" width="132" height="49">
+      <span class="brand-meta"><span class="brand-sub">Norbury London</span><span class="brand-est">EST. 2003</span></span>
     </a>
     <nav class="nav" id="site-nav" aria-label="Main">
       {link("index.html", "Home", "home")}
       {link("menu.html", "Menu", "menu")}
-      {link(home + "#about", "About", "about")}
-      {link(home + "#hours", "Hours", "hours")}
-      {link(home + "#reviews-section", "Reviews", "reviews")}
-      {link(home + "#find-us", "Find Us", "find")}
+      {link("about.html", "About", "about")}
+      {link("hours.html", "Hours", "hours")}
+      {link("reviews.html", "Reviews", "reviews")}
+      {link("allergens.html", "Allergens", "allergens")}
+      {link("find-us.html", "Find Us", "find")}
     </nav>
     <div class="header-cta">
       <div class="order-wrap">
@@ -75,9 +77,9 @@ def footer(home):
   <div class="container">
     <div class="footer-grid">
       <div>
-        <a class="brand" href="index.html" style="align-items:flex-start">
-          <span class="brand-word">GRILLER<sup>®</sup></span>
-          <span class="brand-sub">Norbury London</span>
+        <a class="brand brand-logo" href="index.html" style="align-items:flex-start">
+          <img src="assets/img/griller-logo.png" alt="Griller" width="150" height="56">
+          <span class="brand-meta"><span class="brand-sub">Norbury London</span><span class="brand-est">EST. 2003</span></span>
         </a>
         <p style="margin-top:18px;max-width:320px">Charcoal-grilled peri peri chicken, gourmet burgers and Grillo® stone-baked pizza. Family run on London Road since 2003. 100% HMC halal.</p>
       </div>
@@ -86,7 +88,7 @@ def footer(home):
         <ul>
           <li>1420 London Road</li>
           <li>Norbury, London SW16 4BZ</li>
-          <li><a href="#" data-directions target="_blank" rel="noopener">Get directions →</a></li>
+          <li><a href="find-us.html">Map &amp; directions →</a></li>
         </ul>
       </div>
       <div>
@@ -101,8 +103,10 @@ def footer(home):
       <div>
         <h4>Info</h4>
         <ul>
-          <li><a href="{home}#allergens">Allergens</a></li>
-          <li><a href="{home}#hours">Opening hours</a></li>
+          <li><a href="allergens.html">Allergens</a></li>
+          <li><a href="hours.html">Opening hours</a></li>
+          <li><a href="about.html">Our story</a></li>
+          <li><a href="reviews.html">Reviews</a></li>
           <li><button class="linkish" data-cookie-settings>Cookie settings</button></li>
           <li><a href="admin.html" rel="nofollow">Staff login</a></li>
         </ul>
@@ -150,5 +154,9 @@ def build(src, out, active):
 
 
 if __name__ == "__main__":
-    build("src/index.src.html", "index.html", "home")
-    build("src/menu.src.html", "menu.html", "menu")
+    for src, out, key in [
+        ("index", "index.html", "home"), ("menu", "menu.html", "menu"), ("about", "about.html", "about"),
+        ("hours", "hours.html", "hours"), ("reviews", "reviews.html", "reviews"),
+        ("allergens", "allergens.html", "allergens"), ("find-us", "find-us.html", "find"),
+    ]:
+        build(f"src/{src}.src.html", out, key)

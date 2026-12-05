@@ -225,6 +225,7 @@
     await bot(`📍 ${B.address.join(", ")}.<br>On London Road near Norbury station. Dine in, collect or get it delivered.`);
     chips([
       { label: "Get directions", href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(B.mapsQuery)}`, go: true },
+      { label: "See the map", href: "find-us.html" },
       { label: "Something else", run: anythingElse },
     ]);
   }
