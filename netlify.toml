@@ -1,6 +1,5 @@
 [build]
   publish = "."
-  command = "python3 partials.py"
 
 [[headers]]
   for = "/*"
