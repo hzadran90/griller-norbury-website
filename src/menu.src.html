@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<!--HEAD-->
+<title>Menu | Griller Norbury: Peri Peri Chicken, Burgers, Pizza & Grills</title>
+<meta name="description" content="The full Griller Norbury menu with prices: peri peri chicken, platters, family buckets, gourmet burgers, Grillo pizza, lamb chops, wraps, sides and desserts. Allergen filter included.">
+</head>
+<body id="top">
+<!--HEADER-->
+
+<main id="main">
+  <section class="page-hero">
+    <img data-img="platter" alt="">
+    <div class="container">
+      <span class="eyebrow">Griller Norbury</span>
+      <h1>The Menu</h1>
+      <p>Everything grilled to order and 100% HMC halal. Choose your sauce on chicken, burgers and wraps: Lemon &amp; Herb, Mango &amp; Lime, Garlic &amp; Herb, BBQ, Mild, Medium, Hot, Extra Hot, Chilli &amp; Lime or Roasted Chilli.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px">
+        <a class="btn btn-red" href="#" data-phone><!--ICON:phone--> Call to order</a>
+        <button class="btn btn-ghost" data-open-chat>Help me choose</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="menu-tools" id="allergens">
+    <div class="container">
+      <nav class="menu-tabs" id="menu-tabs" aria-label="Menu sections"></nav>
+      <div class="filters">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="menu-search">Search the menu</label>
+          <input id="menu-search" type="search" placeholder="Search e.g. wings, tikka, lamb…">
+        </div>
+        <button class="filter-btn" data-filter="veg" aria-pressed="false">🌱 Vegetarian</button>
+        <button class="filter-btn" data-filter="spicy" aria-pressed="false">🌶️ Spicy</button>
+        <button class="filter-btn" data-filter="share" aria-pressed="false">👪 Sharing</button>
+        <button class="filter-btn" id="allergen-toggle" aria-pressed="false" aria-controls="allergen-panel">⚠️ Allergens</button>
+      </div>
+      <div class="allergen-panel" id="allergen-panel">
+        <p>Hide dishes that contain:</p>
+        <div class="chips" id="allergen-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="menu-root"></div>
+  <p class="empty" id="menu-empty">No dishes match those filters. Try removing one, or call us and we'll help.</p>
+
+  <div class="container">
+    <div class="notice" style="margin-top:50px">
+      <strong>Allergy information.</strong> Allergen tags are a guide based on standard recipes. Sauces, buns and coatings can change, and our grills and fryers are shared, so cross-contact is possible. Always tell the team about allergies when ordering on <a href="#" data-phone><span data-phone-text></span></a>.
+    </div>
+    <p class="menu-note">Prices match our Just Eat listing and may differ slightly in store or on other apps. "From" prices go up with size or meal options. Photos are for illustration.</p>
+  </div>
+  <div style="height:80px"></div>
+</main>
+
+<!--FOOTER-->
+<script src="assets/js/menu.js"></script>
+</body>
+</html>

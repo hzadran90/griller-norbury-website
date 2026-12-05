@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f0d0b">
+<title>Staff Login | Griller Norbury</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div class="admin-body">
+  <aside class="admin-side">
+    <img src="https://images.unsplash.com/photo-1508615263227-c5d58c1e5821?auto=format&fit=crop&w=1400&q=70" alt="">
+    <a class="brand" href="index.html">
+      <span class="brand-word">GRILLER<sup>®</sup></span>
+      <span class="brand-sub">Norbury London</span>
+    </a>
+  </aside>
+  <main class="admin-main">
+    <form class="login" id="login" novalidate>
+      <span class="eyebrow left">Staff area</span>
+      <h1>Admin login</h1>
+      <p class="muted">Sign in to update the menu, prices, opening hours and reviews.</p>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required placeholder="you@griller.co.uk">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <div class="row-between">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember"> Remember me</label>
+        <a href="#" id="forgot">Forgot password?</a>
+      </div>
+      <button class="btn btn-red" style="width:100%" type="submit">Sign in</button>
+      <div class="form-msg" id="msg" role="status"></div>
+      <p style="margin-top:30px;font-size:13px;color:var(--ash)"><a href="index.html" style="color:var(--cream-2)">← Back to the website</a></p>
+    </form>
+  </main>
+</div>
+<script>
+  /* Placeholder only: no account system is connected yet, so nothing is sent anywhere. */
+  const msg = document.getElementById("msg");
+  const show = (t) => { msg.textContent = t; msg.classList.add("show"); };
+  document.getElementById("login").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.email.value || !f.password.value) return show("Please enter your email and password.");
+    show("The admin dashboard isn't switched on yet. This login will work once it's connected.");
+  });
+  document.getElementById("forgot").addEventListener("click", (e) => { e.preventDefault(); show("Password reset will be available once the admin dashboard is connected."); });
+</script>
+</body>
+</html>
