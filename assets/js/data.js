@@ -5,7 +5,7 @@
    pizzas and loaded fries from its Deliveroo listing.
    ========================================================================== */
 
-/* Food photos are the restaurant's own dish photos (from its Deliveroo listing, Dec 2026).
+/* Food photos are the restaurant's own dish photos (from its Deliveroo and Just Eat listings, Dec 2026; no AI-generated images).
    Web copies live in assets/img/food/, square thumbnails in assets/img/food/thumb/. */
 const FOOD = (slug) => `assets/img/food/${slug}.webp`;
 const THUMB = (slug) => `assets/img/food/thumb/${slug}.webp`;
@@ -250,9 +250,9 @@ window.GRILLER = {
       items: [
         { n: "Peri Peri Rolo", img: "peri-peri-wrap-meal", d: "Grilled peri chicken wrapped tight. Mild, medium or hot.", p: 7.99, from: true, t: ["wrap", "chicken"], tags: ["popular", "spicy"], a: ["gluten"], s: 1 },
         { n: "Peri Peri Rolo Meal", img: "peri-peri-wrap-meal", d: "With fries and a drink.", p: 10.99, t: ["wrap", "chicken"], tags: ["spicy"], a: ["gluten"], s: 1 },
-        { n: "Chicken Kebab Rolo", d: "Juicy grilled pieces rolled up.", p: 5.99, t: ["wrap", "chicken"], tags: [], a: ["gluten"], s: 1 },
+        { n: "Chicken Kebab Rolo", img: "chicken-kebab-rolo", d: "Juicy grilled pieces rolled up.", p: 5.99, t: ["wrap", "chicken"], tags: [], a: ["gluten"], s: 1 },
         { n: "Lamb Kebab Rolo", img: "lamb-kebab-rolo-wrap", d: "Succulent lamb, wrapped for the road.", p: 5.99, t: ["wrap", "grill"], tags: [], a: ["gluten"], s: 1 },
-        { n: "Griller Fried Strips Wrap", d: "Crispy strips with fresh crunch.", p: 5.99, t: ["wrap", "chicken"], tags: [], a: ["gluten", "egg"], s: 1 },
+        { n: "Griller Fried Strips Wrap", img: "griller-fried-strips-wrap", d: "Crispy strips with fresh crunch.", p: 5.99, t: ["wrap", "chicken"], tags: [], a: ["gluten", "egg"], s: 1 },
         { n: "Falafel Wrap", d: "Mediterranean-spiced falafel.", p: 4.94, t: ["wrap", "veg"], tags: ["veg"], a: ["gluten", "sesame"], s: 1 },
       ],
     },
@@ -315,7 +315,7 @@ window.GRILLER = {
         { n: "Hummus", img: "hummus", d: "Fresh hummus.", p: 2.19, from: true, t: ["sides", "veg"], tags: ["veg"], a: ["sesame"], s: 1 },
         { n: "Mozzarella Dippers (6)", d: "Stretchy, golden, crumbed.", p: 4.99, from: true, t: ["sides", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg"], s: 1 },
         { n: "Jalapeño Cheese Bites (6)", img: "jalapeno-with-cheese-6pcs", d: "Heat cooled by creamy filling.", p: 4.99, t: ["sides", "veg"], tags: ["veg", "spicy"], a: ["gluten", "milk"], s: 1 },
-        { n: "Falafel (6)", d: "Golden herbed bites.", p: 4.39, t: ["sides", "veg"], tags: ["veg"], a: ["sesame"], s: 1 },
+        { n: "Falafel (6)", img: "falafel-6pc", d: "Golden herbed bites.", p: 4.39, t: ["sides", "veg"], tags: ["veg"], a: ["sesame"], s: 1 },
         { n: "Peri Peri Chicken Salad", img: "chicken-salad", d: "Grilled peri chicken over crisp leaves.", p: 6.59, t: ["chicken"], tags: ["spicy"], a: [], s: 1 },
         { n: "Falafel Salad", d: "Falafel over fresh greens.", p: 6.59, t: ["veg"], tags: ["veg"], a: ["sesame"], s: 1 },
         { n: "Green Salad", d: "Fresh and crisp.", p: 3.29, t: ["sides", "veg"], tags: ["veg"], a: [], s: 1 },
@@ -331,7 +331,7 @@ window.GRILLER = {
         { n: "Chocolate Fudge Cake", img: "chocolate-fudge-cake", d: "Rich, layered indulgence.", p: 3.84, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg", "soya"], s: 1 },
         { n: "Carrot Cake", img: "carrot-cake", d: "Moist and spiced.", p: 3.84, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg", "nuts"], s: 1 },
         { n: "Nutella Doughnut", img: "doughnut-nutella-chocolate", d: "Soft dough, hazelnut filling.", p: 1.65, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg", "nuts", "soya"], s: 1 },
-        { n: "Nutella Muffin", d: "Chocolate-hazelnut muffin.", p: 2.64, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg", "nuts", "soya"], s: 1 },
+        { n: "Nutella Muffin", img: "nutella-muffin", d: "Chocolate-hazelnut muffin.", p: 2.64, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk", "egg", "nuts", "soya"], s: 1 },
         { n: "Apple Pie", d: "Warm, sweet comfort.", p: 1.98, t: ["dessert", "veg"], tags: ["veg"], a: ["gluten", "milk"], s: 1 },
         { n: "Cans (330ml)", d: "Pepsi, 7UP, Diet Coke, Dr Pepper, Mirinda.", p: 1.54, t: ["drink"], tags: [], a: [], s: 1 },
         { n: "Glass Bottles (330ml)", d: "Coca-Cola, Diet Coke, Sprite, Fanta Orange.", p: 2.19, t: ["drink"], tags: [], a: [], s: 1 },
