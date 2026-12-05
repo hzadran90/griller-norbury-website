@@ -58,6 +58,21 @@
         ? `· closes ${fmt(st.closesAt)}`
         : st.opensAt ? `· opens ${st.opensLabel} at ${fmt(st.opensAt)}` : "";
     });
+    // labels that should only promise "now" while the kitchen is actually open
+    $$("[data-live-label]").forEach((el) => (el.textContent = st.open ? el.dataset.open : el.dataset.closed));
+    // closing / order banner at the bottom of each page
+    $$("[data-cta]").forEach((band) => {
+      const title = $("[data-cta-title]", band), call = $("[data-cta-call]", band), hrs = $("[data-cta-hours]", band), menu = $("[data-cta-menu]", band);
+      const soon = st.open && st.minsLeft <= 45;
+      band.classList.toggle("is-open", st.open);
+      band.classList.toggle("is-closed", !st.open);
+      if (title) title.textContent = !st.open
+        ? (st.opensAt ? `We're closed right now. Back ${st.opensLabel === "today" ? "today" : st.opensLabel === "tomorrow" ? "tomorrow" : "on " + st.opensLabel} at ${fmt(st.opensAt)}.` : "We're closed right now.")
+        : soon ? `Last orders soon. We close at ${fmt(st.closesAt)}.` : "Hungry? We're on the grill now.";
+      if (call) call.hidden = !st.open;
+      if (hrs) hrs.hidden = st.open;
+      if (menu) menu.className = st.open ? "btn btn-outline-light" : "btn btn-light";
+    });
     const cd = $("#countdown");
     if (cd) cd.textContent = st.open
       ? (st.minsLeft <= 60 ? `Last orders soon: we close in ${human(st.minsLeft)}.` : `Kitchen is firing. We close at ${fmt(st.closesAt)} tonight.`)
@@ -72,7 +87,7 @@
       }).join("");
     }
   }
-  window.GrillerHours = { getStatus, fmt, DAYS };
+  window.GrillerHours = { getStatus, fmt, DAYS, render: () => renderStatus() };
 
   /* ---------------- Header: mobile nav + order dropdown ---------------- */
   const toggle = $(".menu-toggle"), nav = $(".nav");
@@ -224,7 +239,7 @@
     const d = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
     setTimeout(() => { el.classList.remove("reveal"); el.style.removeProperty("--d"); }, reduce ? 0 : 950 + d * 1000);
   };
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); countUp(e.target); settle(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); settle(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
   $$(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
 
   // count-up numbers in stats

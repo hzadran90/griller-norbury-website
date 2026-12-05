@@ -21,7 +21,7 @@ HEAD = """<meta charset="utf-8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
 <meta name="view-transition" content="same-origin">
 <meta property="og:site_name" content="Griller Norbury">
@@ -120,7 +120,7 @@ def footer(home):
   </div>
 </footer>
 
-<a class="fab-call" href="#" data-phone aria-label="Call Griller">{ICON['phone']} Call now</a>
+<a class="fab-call" href="#" data-phone aria-label="Call Griller">{ICON['phone']} <span data-live-label data-open="Call now" data-closed="Call us">Call us</span></a>
 
 <div class="cookie" id="cookie" role="dialog" aria-labelledby="ck-title" aria-live="polite">
   <h3 id="ck-title">We use cookies </h3>
@@ -142,12 +142,30 @@ def footer(home):
 <script src="assets/js/chat.js"></script>"""
 
 
+def cta():
+    # Text is filled in from the live opening hours by main.js; the defaults are safe at any time of day.
+    return f"""<section class="cta-band" data-cta aria-label="Order from Griller">
+    <div class="container">
+      <div class="cta-copy">
+        <p class="cta-kicker" data-status><span class="status-dot"></span><span class="status-label">Opening hours</span><span class="status-detail"></span></p>
+        <h2 data-cta-title>Hungry? Order for collection or delivery.</h2>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light" href="#" data-phone data-cta-call>{ICON['phone']} <span data-phone-text></span></a>
+        <a class="btn btn-outline-light" href="menu.html" data-cta-menu>See the menu</a>
+        <a class="btn btn-outline-light" href="hours.html" data-cta-hours hidden>Opening times</a>
+      </div>
+    </div>
+  </section>"""
+
+
 def build(src, out, active):
     html = (ROOT / src).read_text(encoding="utf-8")
     home = "" if active == "home" else "index.html"
     html = (html.replace("<!--HEAD-->", HEAD)
                 .replace("<!--HEADER-->", header(active))
-                .replace("<!--FOOTER-->", footer(home)))
+                .replace("<!--FOOTER-->", footer(home))
+                .replace("<!--CTA-->", cta()))
     for k, v in ICON.items():
         html = html.replace(f"<!--ICON:{k}-->", v)
     (ROOT / out).write_text(html, encoding="utf-8", newline=chr(10))
